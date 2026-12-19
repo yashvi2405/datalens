@@ -24,3 +24,6 @@ desktop.ini
 # Local AI instructions
 claude.md
 CLAUDE.md
+
+# CodeZero task tracking
+.code0/

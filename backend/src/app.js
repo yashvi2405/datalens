@@ -3,6 +3,7 @@
 const express = require('express');
 const cors = require('cors');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const { reportsRouter } = require('./routes/reports');
 
 const app = express();
 
@@ -15,6 +16,8 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+app.use('/api/reports', reportsRouter);
 
 // Must stay last: Express runs middleware in order, so these only see
 // requests no route handled (notFound) and errors passed on (errorHandler).
