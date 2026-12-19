@@ -47,3 +47,14 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **What I changed:** The first version left the `=` problem as a known limitation. I asked for it to be fixed before committing.
 - **Final outcome:** Reports can be exported as JSON or CSV strings, and text that Excel would treat as a formula is made safe in the CSV. Committed as `feat(backend): add JSON and CSV report exporter with tests`.
 - **What I can explain now:** We convert a report into a CSV or JSON string, and the tests check the result.
+
+---
+
+## Activity 4: Step 5, Debugging the failing API tests
+
+- **Tool used:** Claude Code via Code0
+- **Task (my words):** Find out why testing was not happening.
+- **How it helped:** It traced the failure to its cause. Jest blocks the `import()` that the MongoDB driver uses to load `os`, so the driver sent an incomplete handshake and MongoDB refused the connection. It passed `os` to the driver in the test setup. Once the tests could run, they also showed that a successful upload sent its response before the temporary file was deleted, and it fixed that in the controller.
+- **What I verified myself:** I ran `npm test` in `backend/` before the fix: 18 failed, 93 passed, 111 total. I ran it again after Step 8: 3 test suites passed, 135 tests passed.
+- **Final outcome:** The API tests run and pass. No test's expected result was changed to fix this failure.
+- **Key points to explain:** The upload code was not the cause, because all 18 API tests failed together in the shared database setup. The problem only happened inside Jest, not on the real server.
