@@ -2,6 +2,7 @@
 // No app.listen() here, so tests can import the app without opening a port.
 const express = require('express');
 const cors = require('cors');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -14,5 +15,10 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+// Must stay last: Express runs middleware in order, so these only see
+// requests no route handled (notFound) and errors passed on (errorHandler).
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = { app };
