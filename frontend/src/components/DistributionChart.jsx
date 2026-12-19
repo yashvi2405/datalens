@@ -9,7 +9,7 @@ function shorten(text) {
 }
 
 // Turns the report's bins or values into bars: { label, shortLabel, count }.
-// The short label is for the axis; the full one appears on hover.
+// The axis shows the short label and hovering shows the full one. They differ only for long text values.
 function toBars({ type, distribution }) {
   if (type !== 'number') {
     return distribution.map(({ value, count }) => ({
@@ -20,14 +20,12 @@ function toBars({ type, distribution }) {
   }
 
   return distribution.map(({ binStart, binEnd, count }) => {
-    // Narrow ranges need more decimals, or neighbouring labels would look the same.
     const width = binEnd - binStart;
-    const decimals = width > 0 ? Math.min(4, Math.max(0, 1 - Math.floor(Math.log10(width)))) : 4;
-    const range = (digits) =>
-      width > 0
-        ? `${formatNumber(binStart, digits)} to ${formatNumber(binEnd, digits)}`
-        : formatNumber(binStart, digits);
-    return { label: range(10), shortLabel: range(decimals), count };
+    // Narrow ranges need more decimals, or neighbouring labels would look the same.
+    const decimals = width > 0 ? Math.min(10, Math.max(0, 2 - Math.floor(Math.log10(width)))) : 10;
+    const start = formatNumber(binStart, decimals);
+    const label = width > 0 ? `${start} to ${formatNumber(binEnd, decimals)}` : start;
+    return { label, shortLabel: label, count };
   });
 }
 
