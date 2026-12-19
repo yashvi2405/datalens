@@ -20,7 +20,9 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **How it helped:** It wrote the profiling rules, the streaming CSV reader and their tests. It also pointed out edge cases: `Date.parse` accepts IDs such as `Item-1` as dates, and the parser can report one broken row more than once.
 - **What I verified myself:** I ran `npm test` in `backend/` after Step 4, which includes the profiler tests. Result: 2 test suites passed, 93 tests passed.
 - **Final outcome:** A CSV file can be turned into report data. Committed as `feat(backend): add CSV profiler service and tests`.
-- **What I can explain now:** We use a CSV parser to read and check the CSV file.
+- **What I can explain now:**
+  - **Choosing a type:** DataLens ignores missing cells (blank, `NA`, `N/A`, `null`, `NaN`), then checks each remaining value. It is a number if it looks like `120` or `-3.5`; a date if it has a digit plus `-` or `/` and JavaScript can parse it; otherwise text. If at least 90% of values are numbers, the column is a number column; otherwise, if at least 90% are dates, it is a date column; otherwise it is text.
+  - **Example:** in `messy.csv`, `amount` has 18 non-missing values and 17 are numbers (94%), so it is a number column. `free` is counted as 1 inconsistent value and left out of the min, max, mean, median and histogram, but it still counts as a unique value. `rating` is only 84% numbers because of `good`, `bad` and `ok`, so it becomes text.
 
 ---
 
@@ -32,7 +34,9 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **What I verified myself:** I ran `npm test` in `backend/`. Result: 2 test suites passed, 93 tests passed.
 - **What I changed:** The first version left the `=` problem as a known limitation. I asked for it to be fixed before committing.
 - **Final outcome:** Reports can be exported as JSON or CSV strings, and text that Excel would treat as a formula is made safe in the CSV. Committed as `feat(backend): add JSON and CSV report exporter with tests`.
-- **What I can explain now:** We convert a report into a CSV or JSON string, and the tests check the result.
+- **What I can explain now:**
+  - **Commas:** a comma separates columns in a CSV, so `Goa, India` without quotes is read as two values. The exporter wraps any value with a comma, quote or newline in double quotes, and doubles any inner quotes, so it stays one cell.
+  - **Formulas:** Excel and Google Sheets can treat text starting with `=`, `+`, `-` or `@` as a formula, so a malicious CSV could put one in a column name. This is called CSV injection. The exporter puts a `'` in front of such text so it shows as plain text, but leaves real numbers like `-1.5` alone.
 
 ---
 
