@@ -169,7 +169,7 @@ npm --prefix backend test
 
 There are 137 tests, covering the calculations, the exports and every API route. They use a temporary in-memory MongoDB, never the one in your `.env`. The first run downloads MongoDB for this (about 880 MB on Windows, of which about 80 MB is kept), so it can take a few minutes.
 
-The frontend has no automated tests. `npm --prefix frontend run build` checks that it builds. The built files need a web server that also forwards `/api` to the backend; only the development setup does that here.
+The frontend has no automated tests. `npm --prefix frontend run build` checks that it builds, and I tested the API endpoints and the main frontend flows by hand. The built files need a web server that also forwards `/api` to the backend; only the development setup does that here.
 
 ## Screenshots
 
@@ -195,8 +195,8 @@ I built DataLens with AI help, using Claude Code through the [Code0](https://mar
 
 - **Where it helped:** writing the profiler, the exporter and their tests, and finding edge cases, such as IDs like `Item-1` being read as dates.
 - **What went wrong:** the first run of the API tests had 18 failures, because Jest blocked something the MongoDB driver needs. Once they ran, the tests also showed that an upload was answered before its temporary file was deleted. Both are fixed.
-- **What I changed:** the first version of the CSV export left a risk open, where text starting with `=` could run as a formula in Excel. I asked for it to be fixed.
-- **How I checked the work:** I ran the backend tests myself, and uploaded both sample files and looked at their reports.
+- **What I changed:** the first version of the CSV export left a risk open, where text starting with `=` could run as a formula in Excel. I asked for it to be fixed. I also set the visual style (simple, light, one blue accent, green/amber/red scores), and pointed out that the chart's labels and hover text didn't match, which was then fixed.
+- **How I checked the work:** I ran the backend tests myself (137 passing), tested the API endpoints and the main frontend flows by hand, uploaded both sample files and compared the `amount` chart with the downloaded JSON.
 
 ## Code0 tasks
 
