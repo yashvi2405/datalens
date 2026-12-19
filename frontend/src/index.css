@@ -229,3 +229,51 @@ tbody tr {
 td.file-name {
   min-width: 10rem;
 }
+
+h2 {
+  margin-top: 2rem;
+}
+
+/* Long cell values wrap instead of stretching the table. */
+td {
+  max-width: 20rem;
+  overflow-wrap: break-word;
+}
+
+/* Wide enough to keep a date such as 2024-01-31 on one line. */
+.sample-rows td {
+  min-width: 7.5rem;
+}
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.panel {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+select {
+  max-width: 100%;
+  padding: 0.4rem 0.5rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.chart-tooltip {
+  max-width: 18rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
