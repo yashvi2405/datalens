@@ -45,6 +45,12 @@ test('GET /api/health', async () => {
   expect(res.body).toEqual({ status: 'ok' });
 });
 
+test('an unknown route returns the standard error JSON with 404', async () => {
+  const res = await request(app).get('/api/nope');
+  expect(res.status).toBe(404);
+  expect(res.body).toEqual({ message: 'Route not found: GET /api/nope' });
+});
+
 describe('POST /api/reports', () => {
   // Every upload, good or bad, must clean up after itself.
   afterEach(() => {
