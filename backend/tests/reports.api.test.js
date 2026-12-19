@@ -154,3 +154,110 @@ describe('POST /api/reports', () => {
     expect(log).toHaveBeenCalledTimes(1);
   });
 });
+
+// Saves a report directly, without an upload.
+function saveReport(fields) {
+  return Report.create({ filename: 'a.csv', rowCount: 1, columnCount: 1, qualityScore: 100, ...fields });
+}
+
+const UNKNOWN_ID = '0123456789abcdef01234567';
+
+describe('GET /api/reports', () => {
+  test('no reports gives an empty list', async () => {
+    const res = await request(app).get('/api/reports');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ items: [], total: 0 });
+  });
+
+  test('lists newest first, with only the summary fields', async () => {
+    await saveReport({ filename: 'old.csv', uploadedAt: new Date('2024-01-01') });
+    await saveReport({ filename: 'new.csv', uploadedAt: new Date('2024-03-01') });
+    await saveReport({ filename: 'middle.csv', uploadedAt: new Date('2024-02-01') });
+
+    const res = await request(app).get('/api/reports');
+    expect(res.body.total).toBe(3);
+    expect(res.body.items.map((item) => item.filename)).toEqual(['new.csv', 'middle.csv', 'old.csv']);
+    expect(Object.keys(res.body.items[0]).sort()).toEqual([
+      '_id',
+      'columnCount',
+      'filename',
+      'qualityScore',
+      'rowCount',
+      'uploadedAt',
+    ]);
+  });
+});
+
+describe('GET /api/reports/stats', () => {
+  test('no reports gives zero and nulls', async () => {
+    const res = await request(app).get('/api/reports/stats');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      totalReports: 0,
+      averageQualityScore: null,
+      lowestQualityScore: null,
+      highestQualityScore: null,
+    });
+  });
+
+  test('matches a hand calculation', async () => {
+    for (const qualityScore of [100, 75, 62]) await saveReport({ qualityScore });
+    const res = await request(app).get('/api/reports/stats');
+    // (100 + 75 + 62) / 3 = 79
+    expect(res.body).toEqual({
+      totalReports: 3,
+      averageQualityScore: 79,
+      lowestQualityScore: 62,
+      highestQualityScore: 100,
+    });
+  });
+
+  test('rounds the average to 1 decimal', async () => {
+    for (const qualityScore of [100, 100, 50]) await saveReport({ qualityScore });
+    const res = await request(app).get('/api/reports/stats');
+    // 250 / 3 = 83.333...
+    expect(res.body.averageQualityScore).toBe(83.3);
+  });
+});
+
+describe('GET and DELETE /api/reports/:id', () => {
+  test('returns the same report the upload returned', async () => {
+    const created = await upload(PEOPLE_CSV);
+    const res = await request(app).get(`/api/reports/${created.body._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(created.body);
+  });
+
+  test('deletes only the chosen report, then returns 404 for it', async () => {
+    const kept = await saveReport({ filename: 'keep.csv' });
+    const url = `/api/reports/${(await saveReport())._id}`;
+
+    const res = await request(app).delete(url);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ message: 'Report deleted' });
+
+    expect((await request(app).get(url)).status).toBe(404);
+    expect((await request(app).delete(url)).status).toBe(404);
+    expect(await Report.exists({ _id: kept._id })).toBeTruthy();
+  });
+
+  test.each([
+    ['get', 'nope', 400, 'Invalid report id'],
+    ['get', 'twelve-chars', 400, 'Invalid report id'],
+    ['get', UNKNOWN_ID, 404, 'Report not found'],
+    ['delete', 'nope', 400, 'Invalid report id'],
+    ['delete', UNKNOWN_ID, 404, 'Report not found'],
+  ])('%s %s returns %i', async (method, id, status, message) => {
+    const res = await request(app)[method](`/api/reports/${id}`);
+    expect(res.status).toBe(status);
+    expect(res.body).toEqual({ message });
+  });
+
+  test('a database failure returns a generic 500', async () => {
+    jest.spyOn(Report, 'findById').mockRejectedValue(new Error('secret db detail'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await request(app).get(`/api/reports/${UNKNOWN_ID}`);
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ message: 'Internal server error' });
+  });
+});
