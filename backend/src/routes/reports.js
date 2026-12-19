@@ -6,6 +6,7 @@ const {
   listReports,
   getStats,
   getReport,
+  exportReport,
   deleteReport,
 } = require('../controllers/reports.controller');
 
@@ -16,6 +17,7 @@ reportsRouter.get('/', listReports);
 // Must come before /:id, or Express would treat "stats" as a report id.
 reportsRouter.get('/stats', getStats);
 reportsRouter.get('/:id', getReport);
+reportsRouter.get('/:id/export', exportReport);
 reportsRouter.delete('/:id', deleteReport);
 
 module.exports = { reportsRouter };

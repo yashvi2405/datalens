@@ -254,10 +254,70 @@ describe('GET and DELETE /api/reports/:id', () => {
   });
 
   test('a database failure returns a generic 500', async () => {
-    jest.spyOn(Report, 'findById').mockRejectedValue(new Error('secret db detail'));
+    jest.spyOn(Report, 'findById').mockImplementation(() => {
+      throw new Error('secret db detail');
+    });
     jest.spyOn(console, 'error').mockImplementation(() => {});
     const res = await request(app).get(`/api/reports/${UNKNOWN_ID}`);
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ message: 'Internal server error' });
+  });
+});
+
+describe('GET /api/reports/:id/export', () => {
+  test('JSON download has the full report without Mongo fields', async () => {
+    const { _id, __v, ...report } = (await upload(PEOPLE_CSV)).body;
+    const res = await request(app).get(`/api/reports/${_id}/export?format=json`);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/^application\/json/);
+    expect(res.headers['content-disposition']).toBe('attachment; filename=people.json');
+    expect(res.body).toEqual(report);
+  });
+
+  test('CSV download has one row per column', async () => {
+    const { _id } = (await upload(PEOPLE_CSV)).body;
+    const res = await request(app).get(`/api/reports/${_id}/export?format=csv`);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/^text\/csv/);
+    expect(res.headers['content-disposition']).toBe('attachment; filename=people.csv');
+    expect(res.text).toBe(
+      'column,type,missingCount,missingPct,uniqueCount,inconsistentCount,min,max,mean,median\n' +
+        'name,text,0,0,2,0,,,,\n' +
+        'age,number,1,33.33,1,0,30,30,30,30\n'
+    );
+  });
+
+  test('a file name with a space is quoted', async () => {
+    const { _id } = await saveReport({ filename: 'my sales.csv' });
+    const res = await request(app).get(`/api/reports/${_id}/export?format=csv`);
+    expect(res.headers['content-disposition']).toBe('attachment; filename="my sales.csv"');
+  });
+
+  test('an awkward file name cannot break the header', async () => {
+    const { _id } = await saveReport({ filename: 'Résumé "1"\r\nX-Bad: yes.csv' });
+    const res = await request(app).get(`/api/reports/${_id}/export?format=json`);
+    expect(res.status).toBe(200);
+    expect(res.headers['x-bad']).toBeUndefined();
+    expect(res.headers['content-disposition']).toMatch(/^attachment; filename=/);
+    // The encoded copy of the name that browsers use keeps the accents.
+    expect(res.headers['content-disposition']).toContain("filename*=UTF-8''R%C3%A9sum%C3%A9");
+  });
+
+  test.each(['', '?format=xml', '?format=JSON', '?format=csv&format=json'])(
+    'query "%s" returns 400',
+    async (query) => {
+      const { _id } = await saveReport();
+      const res = await request(app).get(`/api/reports/${_id}/export${query}`);
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'Format must be "json" or "csv"' });
+    }
+  );
+
+  test.each([
+    ['nope', 400],
+    [UNKNOWN_ID, 404],
+  ])('id %s returns %i', async (id, status) => {
+    const res = await request(app).get(`/api/reports/${id}/export?format=csv`);
+    expect(res.status).toBe(status);
   });
 });

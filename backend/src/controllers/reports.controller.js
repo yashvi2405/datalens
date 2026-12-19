@@ -1,8 +1,10 @@
 // Request and response handling for reports. Errors are thrown; errorHandler.js sends them.
 const fs = require('fs/promises');
+const path = require('path');
 const mongoose = require('mongoose');
 const { Report } = require('../models/Report');
 const { profileCsv } = require('../services/csvReader');
+const { reportToCsv, reportToJson } = require('../services/exporter');
 const { AppError } = require('../utils/AppError');
 
 const SUMMARY_FIELDS = 'filename uploadedAt rowCount columnCount qualityScore';
@@ -11,6 +13,14 @@ const SUMMARY_FIELDS = 'filename uploadedAt rowCount columnCount qualityScore';
 // isValidObjectId is not used because it also accepts any 12-character string.
 function requireValidId(id) {
   if (!mongoose.isObjectIdOrHexString(id)) throw new AppError(400, 'Invalid report id');
+}
+
+// Loads one report as a plain object, or throws a 400 or 404.
+async function findReport(id) {
+  requireValidId(id);
+  const report = await Report.findById(id).lean();
+  if (!report) throw new AppError(404, 'Report not found');
+  return report;
 }
 
 // A failed cleanup is logged but must not replace the response the user should get.
@@ -81,10 +91,24 @@ async function getStats(req, res) {
 
 // GET /api/reports/:id
 async function getReport(req, res) {
-  requireValidId(req.params.id);
-  const report = await Report.findById(req.params.id);
-  if (!report) throw new AppError(404, 'Report not found');
-  res.json(report);
+  res.json(await findReport(req.params.id));
+}
+
+// GET /api/reports/:id/export?format=json|csv
+async function exportReport(req, res) {
+  const { format } = req.query;
+  if (format !== 'json' && format !== 'csv') {
+    throw new AppError(400, 'Format must be "json" or "csv"');
+  }
+
+  const report = await findReport(req.params.id);
+  const content = format === 'json' ? reportToJson(report) : reportToCsv(report);
+
+  // people.csv -> people.json or people.csv
+  const baseName = path.parse(report.filename).name;
+  // attachment() makes the browser download the file, sets the content type from the extension,
+  // and encodes unsafe characters in the name.
+  res.attachment(`${baseName}.${format}`).send(content);
 }
 
 // DELETE /api/reports/:id
@@ -95,4 +119,4 @@ async function deleteReport(req, res) {
   res.json({ message: 'Report deleted' });
 }
 
-module.exports = { createReport, listReports, getStats, getReport, deleteReport };
+module.exports = { createReport, listReports, getStats, getReport, exportReport, deleteReport };
