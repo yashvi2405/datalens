@@ -24,3 +24,26 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **Verification:** Acceptance check from the build plan: an unknown route returns the standard error JSON with 404. Code0 ran this check over HTTP: `GET /api/nope` returned 404 with `{"message":"Route not found: GET /api/nope"}`, and `GET /api/health` still returned 200.
 - **Final outcome:** Unknown routes return 404 JSON. Unexpected errors return a generic 500, and the real error is only logged on the server. Committed as `feat(backend): add AppError, central error handler, and 404 handler`.
 - **Key points to explain:** `notFound` and `errorHandler` are registered last because Express runs middleware in order. Express recognises `errorHandler` as an error handler by its four parameters. An `AppError` sends its own status code; anything else becomes a generic 500, so internal details never reach the client.
+
+---
+
+## Activity 2: Step 3, CSV profiler and type detection
+
+- **Tool used:** Claude Code via Code0
+- **Task (my words):** Build the profiler from the Step 3 plan, which I approved in Code0.
+- **How it helped:** It wrote the profiling rules, the streaming CSV reader and their tests. It also pointed out edge cases: `Date.parse` accepts IDs such as `Item-1` as dates, and the parser can report one broken row more than once.
+- **What I verified myself:** I ran `npm test` in `backend/` after Step 4, which includes the profiler tests. Result: 2 test suites passed, 93 tests passed.
+- **Final outcome:** A CSV file can be turned into report data. Committed as `feat(backend): add CSV profiler service and tests`.
+- **What I can explain now:** We use a CSV parser to read and check the CSV file.
+
+---
+
+## Activity 3: Step 4, JSON and CSV exporter
+
+- **Tool used:** Claude Code via Code0
+- **Task (my words):** Convert a report into a CSV or JSON string, and add new tests to check it.
+- **How it helped:** It wrote the exporter and its tests, and warned that a column name starting with `=` could run as a formula in Excel.
+- **What I verified myself:** I ran `npm test` in `backend/`. Result: 2 test suites passed, 93 tests passed.
+- **What I changed:** The first version left the `=` problem as a known limitation. I asked for it to be fixed before committing.
+- **Final outcome:** Reports can be exported as JSON or CSV strings, and text that Excel would treat as a formula is made safe in the CSV. Committed as `feat(backend): add JSON and CSV report exporter with tests`.
+- **What I can explain now:** We convert a report into a CSV or JSON string, and the tests check the result.
