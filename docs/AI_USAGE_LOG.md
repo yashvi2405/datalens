@@ -2,20 +2,6 @@
 
 Filled in by me (the developer) from what I actually did and verified. 3 to 5 Code0 activities.
 
-<!-- Copy this block once per activity. -->
-
-## Activity N: Step X, <short title>
-
-- **Tool used:** Code0 / Claude Code via Code0
-- **Task (my words):**
-- **How it helped:**
-- **What I verified myself:** (command I ran and the result I saw)
-- **What I changed or rejected:**
-- **Final outcome:**
-- **What I can explain now:**
-
----
-
 ## Activity 1: Step 2, Error handling and 404
 
 - **Tool used:** Claude Code via Code0
@@ -58,3 +44,13 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **What I verified myself:** I ran `npm test` in `backend/` before the fix: 18 failed, 93 passed, 111 total. I ran it again after Step 8: 3 test suites passed, 135 tests passed.
 - **Final outcome:** The API tests run and pass. No test's expected result was changed to fix this failure.
 - **Key points to explain:** The upload code was not the cause, because all 18 API tests failed together in the shared database setup. The problem only happened inside Jest, not on the real server.
+
+---
+
+## Activity 5: Step 12, Report page and distribution chart
+
+- **Tool used:** Claude Code via Code0
+- **Task (my words):** Build the report detail page from the Step 12 plan, which I approved in Code0.
+- **How it helped:** It wrote the page and its components: summary cards, columns table, distribution chart, sample rows and download links. Looking at screenshots of its own work, it found and fixed bars that used only about half the chart's height.
+- **What I verified myself:** I uploaded `samples/clean.csv` and `samples/messy.csv` and looked at their reports. The scores were 100 and 92.5. I also compared the chart with the downloaded JSON file, and everything looked fine. My screenshots are in `docs/screenshots/`.
+- **Final outcome:** Every saved report can be opened, viewed and downloaded. Committed as `feat(frontend): add report detail page with chart and downloads`.
