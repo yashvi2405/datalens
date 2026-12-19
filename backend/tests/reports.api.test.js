@@ -111,6 +111,7 @@ describe('POST /api/reports', () => {
     ['a header with no rows', 'a,b\n', 'The file has no valid data rows'],
     ['only malformed rows', 'a,b\n1\n', 'The file has no valid data rows'],
     ['only blank lines', '\n\n', 'The file has no readable header row'],
+    ['a binary file renamed to .csv', 'PNG\0\0\n1\n', 'The file has no readable header row'],
   ])('%s returns 400', async (_name, content, message) => {
     const res = await upload(content);
     expect(res.status).toBe(400);

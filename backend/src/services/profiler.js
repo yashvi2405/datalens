@@ -6,6 +6,8 @@ const TYPE_THRESHOLD = 0.9;
 const BIN_COUNT = 10;
 const TOP_VALUES = 10;
 const MAX_SAMPLE_ROWS = 20;
+// JavaScript turns numbers above about 1.8e308 into Infinity. Stopping lower leaves room to add them up.
+const MAX_NUMBER = 1e300;
 
 function round(value, decimals) {
   const factor = 10 ** decimals;
@@ -135,7 +137,11 @@ function profileColumn(name, cells) {
   const values = cells.filter((cell) => !isMissing(cell));
   const missingCount = cells.length - values.length;
   const type = detectType(values);
-  const numbers = type === 'number' ? values.filter(isNumber).map(Number) : [];
+  // Numbers too large to calculate with are left out of the statistics and bins.
+  const numbers =
+    type === 'number'
+      ? values.filter(isNumber).map(Number).filter((n) => Math.abs(n) <= MAX_NUMBER)
+      : [];
 
   return {
     name,

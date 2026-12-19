@@ -181,6 +181,12 @@ describe('profileColumn', () => {
     });
   });
 
+  test('numbers too large for JavaScript are left out of the stats and bins', () => {
+    const column = profileColumn('n', ['1', '3', '9'.repeat(400)]);
+    expect(column).toMatchObject({ type: 'number', min: 1, max: 3, mean: 2, median: 2 });
+    expect(column.distribution.reduce((total, bin) => total + bin.count, 0)).toBe(2);
+  });
+
   test('date column', () => {
     const column = profileColumn('d', [...Array(9).fill('2024-01-31'), 'soon']);
     expect(column).toMatchObject({ type: 'date', inconsistentCount: 1, min: null, median: null });

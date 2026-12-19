@@ -37,8 +37,10 @@ async function profileCsv(filePath) {
   });
 
   const malformedRowCount = wrongLengthCount + rejectedLines.size;
+  // A null character means the file is not text, such as an image renamed to .csv.
+  const isBinary = headers?.some((name) => name.includes('\0'));
   // Without its header, the first data row would be mistaken for one, so report no columns.
-  if (headers === null || headerRejected) return profileRows([], [], malformedRowCount);
+  if (headers === null || headerRejected || isBinary) return profileRows([], [], malformedRowCount);
   return profileRows(headers, rows, malformedRowCount);
 }
 
