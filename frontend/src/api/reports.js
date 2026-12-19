@@ -37,11 +37,13 @@ export function exportUrl(id, format) {
   return `${REPORTS_URL}/${encodeURIComponent(id)}/export?format=${format}`;
 }
 
-// The text to show the user when a call fails.
+// What to show the user when a call fails: { message, errors }.
 // Without a message from the API, the request most likely never reached the backend.
-export function getErrorMessage(error) {
-  return (
-    error.response?.data?.message ||
-    'Could not reach the server. Check that it is running, then try again.'
-  );
+export function getApiError(error) {
+  const data = error.response?.data;
+  return {
+    message:
+      data?.message || 'Could not reach the server. Check that it is running, then try again.',
+    errors: data?.errors || [],
+  };
 }
