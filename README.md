@@ -167,9 +167,19 @@ To run the backend tests:
 npm --prefix backend test
 ```
 
-There are 137 tests, covering the calculations, the exports and every API route. They use a temporary in-memory MongoDB, never the one in your `.env`. The first run downloads MongoDB for this (about 880 MB on Windows, of which about 80 MB is kept), so it can take a few minutes.
+There are 137 tests in 3 suites, covering the calculations, the exports and every API route. They use a temporary in-memory MongoDB, never the one in your `.env`.
 
-The frontend has no automated tests. `npm --prefix frontend run build` checks that it builds, and I tested the API endpoints and the main frontend flows by hand. The built files need a web server that also forwards `/api` to the backend; only the development setup does that here.
+Measured from a clean clone on Windows (Node 23.6.1), after `npm ci` in both folders:
+
+| Run | Result | Time |
+|---|---|---|
+| `npm test`, first run | 3 suites, 137 tests passed | 317 s: it downloads MongoDB 8.3.16 (a 925 MB zip, of which only the 86 MB `mongod` program is kept) |
+| `npm test`, later runs | 3 suites, 137 tests passed | about 9 to 15 s |
+| `npm run build` in `frontend/` | Built, with one warning: the JavaScript bundle is 731 kB (220 kB gzipped), over Vite's 500 kB advice, mostly because of Recharts | under 1 s |
+
+The download time depends on your connection.
+
+The frontend has no automated tests. `npm --prefix frontend run build` checks that it builds (see above), and I tested the API endpoints and the main frontend flows by hand. The built files need a web server that also forwards `/api` to the backend; only the development setup does that here.
 
 ## Screenshots
 
