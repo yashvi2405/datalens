@@ -112,7 +112,7 @@ Errors look like this: `{ "message": "Report not found" }`
 
 You need:
 
-- [Node.js](https://nodejs.org) 22.12 or newer
+- [Node.js](https://nodejs.org) 20.19+ or 22.12+ (Vite needs one of these). Tested with Node 23.6.1.
 - [MongoDB](https://www.mongodb.com/docs/manual/installation/), running on your computer or hosted on MongoDB Atlas
 
 1. Get the code and install both parts:
@@ -242,5 +242,5 @@ Found by running the whole app with the files in `samples/` and with deliberatel
 - **UTF-8 or UTF-16 text only:** in other encodings, accented letters show as `�`.
 - **Loose date check:** JavaScript's date parser accepts some values that are not dates, so a column of codes such as `Item-1` is reported as dates.
 - **Unclosed quotes:** if a quote is never closed, the rest of the file is read as part of that row and counted as one malformed row.
-- **Extremely wide files:** MongoDB limits a report to 16 MB. A file with 60,000 columns fails with a general server error; one with 5,000 columns works.
+- **Extremely wide files:** MongoDB limits a report to 16 MB. A file with 60,000 columns and 20 rows of text fails with a general server error, because the report goes over that limit. The same 60,000 columns with one short row work, and so do 5,000 or 20,000 columns with 20 rows.
 - **Average score rounding:** MongoDB rounds an exact half to the nearest even digit, so an average of 96.25 shows as 96.2.

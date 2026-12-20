@@ -21,7 +21,7 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **How it helped:** It wrote the profiling rules, the streaming CSV reader and their tests. It also pointed out edge cases: `Date.parse` accepts IDs such as `Item-1` as dates, and the parser can report one broken row more than once.
 - **What I verified myself:** I ran `npm test` in `backend/` after Step 4, which includes the profiler tests. Result: 2 test suites passed, 93 tests passed.
 - **Final outcome:** A CSV file can be turned into report data. Committed as `feat(backend): add CSV profiler service and tests`.
-- **What I changed or rejected:** Nothing in the profiler code. I had duplicate installed files deleted.
+- **What I changed or rejected:** Nothing in the profiler code.
 - **What I can explain now:**
   - **Choosing a type:** DataLens ignores missing cells (blank, `NA`, `N/A`, `null`, `NaN`), then checks each remaining value. It is a number if it looks like `120` or `-3.5`; a date if it has a digit plus `-` or `/` and JavaScript can parse it; otherwise text. If at least 90% of values are numbers, the column is a number column; otherwise, if at least 90% are dates, it is a date column; otherwise it is text.
   - **Example:** in `messy.csv`, `amount` has 18 non-missing values and 17 are numbers (94%), so it is a number column. `free` is counted as 1 inconsistent value and left out of the min, max, mean, median and histogram, but it still counts as a unique value. `rating` is only 84% numbers because of `good`, `bad` and `ok`, so it becomes text.
@@ -49,8 +49,8 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **How it helped:** It traced the failure to its cause. Jest blocks the `import()` that the MongoDB driver uses to load `os`, so the driver sent an incomplete handshake and MongoDB refused the connection. It passed `os` to the driver in the test setup. Once the tests could run, they also showed that a successful upload sent its response before the temporary file was deleted, and it fixed that in the controller.
 - **What I verified myself:** I ran `npm test` in `backend/` before the fix: 18 failed, 93 passed, 111 total. I ran it again after Step 8: 3 test suites passed, 135 tests passed.
 - **Final outcome:** The API tests run and pass. No test's expected result was changed to fix this failure.
-- **What I changed or rejected:** Nothing.
-- **What I can explain now:** The upload code was not the cause, because all 18 API tests failed together in the shared database setup. The problem only happened inside Jest, not on the real server.
+- **What I changed or rejected:** Nothing. Code0 made both fixes (the Jest setup, and sending the upload response only after the temporary file is deleted), and I accepted them.
+- **What I can explain now:** The 18 failures came from the Jest setup, not the server: Jest blocked a module the MongoDB driver loads, so the driver could not connect. Separately, the tests showed the upload response was sent before its temporary file was deleted, which is fixed in the controller.
 
 ---
 
