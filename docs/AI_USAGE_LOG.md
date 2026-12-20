@@ -19,7 +19,7 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **Tool used:** Claude Code via Code0
 - **Task (my words):** Build the profiler from the Step 3 plan, which I approved in Code0.
 - **How it helped:** It wrote the profiling rules, the streaming CSV reader and their tests. It also pointed out edge cases: `Date.parse` accepts IDs such as `Item-1` as dates, and the parser can report one broken row more than once.
-- **What I verified myself:** I ran `npm test` in `backend/` after Step 4, which includes the profiler tests. Result: 2 test suites passed, 93 tests passed.
+- **What I verified myself:** I ran `npm test` in `backend/` after Step 4, which includes the profiler tests. Result: 2 test suites passed, 93 tests passed (the same run as Activity 3: 74 profiler tests plus 19 exporter tests).
 - **What I changed or rejected:** Nothing in the profiler code.
 - **Final outcome:** A CSV file can be turned into report data. Committed as `feat(backend): add CSV profiler service and tests`.
 - **What I can explain now:**
@@ -47,7 +47,7 @@ Filled in by me (the developer) from what I actually did and verified. 3 to 5 Co
 - **Tool used:** Claude Code via Code0
 - **Task (my words):** Find out why testing was not happening.
 - **How it helped:** It traced the failure to its cause. Jest blocks the `import()` that the MongoDB driver uses to load `os`, so the driver sent an incomplete handshake and MongoDB refused the connection. It passed `os` to the driver in the test setup. Once the tests could run, they also showed that a successful upload sent its response before the temporary file was deleted, and it fixed that in the controller.
-- **What I verified myself:** I ran `npm test` in `backend/` before the fix: 18 failed, 93 passed, 111 total. I ran it again after Step 8: 3 test suites passed, 135 tests passed.
+- **What I verified myself:** I ran `npm test` in `backend/` before the fix, at Step 5, when the first 18 API tests were written with the upload endpoint: 18 failed, 93 passed, 111 total. I ran it again later, after Step 8 (which added the last API tests): 3 test suites passed, 135 tests passed.
 - **What I changed or rejected:** Nothing. Code0 made both fixes (the Jest setup, and sending the upload response only after the temporary file is deleted), and I accepted them.
 - **Final outcome:** The API tests run and pass. No test's expected result was changed to fix this failure.
 - **What I can explain now:** The 18 failures came from the Jest setup, not the server: Jest blocked a module the MongoDB driver loads, so the driver could not connect. Separately, the tests showed the upload response was sent before its temporary file was deleted, which is fixed in the controller.
