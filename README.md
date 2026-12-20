@@ -80,7 +80,7 @@ The calculations in `profiler.js` don't use the database or the web request, so 
 ### What happens during an upload
 
 1. The upload page checks the file's extension and size, then sends it to `POST /api/reports`.
-2. `upload.js` checks the type and size again and saves the file to `uploads/tmp`.
+2. `upload.js` checks the type, size and file name length again, before anything is saved, then saves the file to `uploads/tmp`.
 3. `csvReader.js` streams the file from disk through csv-parse and counts malformed rows.
 4. `profiler.js` works out the types, statistics, duplicates and score.
 5. The controller saves the report to MongoDB and deletes the uploaded file, even if something failed. Only the report is kept, not the whole file.
