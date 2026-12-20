@@ -39,7 +39,6 @@ async function createReport(req, res) {
   let report;
   try {
     const { path: filePath, originalname: filename, size } = req.file;
-    if (filename.length > 255) throw new AppError(400, 'File name is longer than 255 characters');
     if (size === 0) throw new AppError(400, 'The file is empty');
 
     const profile = await profileCsv(filePath);

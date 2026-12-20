@@ -122,6 +122,10 @@ describe('POST /api/reports', () => {
   test('a file name over 255 characters returns 400', async () => {
     const res = await upload(PEOPLE_CSV, `${'a'.repeat(252)}.csv`);
     expect(res.status).toBe(400);
+    expect(res.body).toEqual({ message: 'File name is longer than 255 characters' });
+    // Rejected before saving, so nothing was written to uploads/tmp.
+    expect(tempFiles()).toEqual([]);
+    expect(await Report.countDocuments()).toBe(0);
   });
 
   test('no file returns 400', async () => {
